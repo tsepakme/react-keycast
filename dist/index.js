@@ -141,8 +141,8 @@ function KeyOverlay({
   position = "bottom-right",
   style = {},
   keyStyle = {},
-  maxKeys = 5,
-  timeout = 1500,
+  maxKeys,
+  timeout,
   filterKeys = () => true,
   className = ""
 }) {

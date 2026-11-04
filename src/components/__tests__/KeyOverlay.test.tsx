@@ -8,6 +8,24 @@ function pressKey(key: string, code: string) {
   });
 }
 
+function expectInvalidOption(renderOverlay: () => unknown, message: string) {
+  const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  try {
+    expect(renderOverlay).toThrow(message);
+  } finally {
+    consoleError.mockRestore();
+  }
+}
+
+function renderWithTimeout(timeout: number) {
+  return render(<KeyOverlay timeout={timeout} />);
+}
+
+function renderWithMaxKeys(maxKeys: number) {
+  return render(<KeyOverlay maxKeys={maxKeys} />);
+}
+
 describe('KeyOverlay', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -23,6 +41,26 @@ describe('KeyOverlay', () => {
 
     expect(container.querySelector('.key-overlay')).not.toBeInTheDocument();
   });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejects invalid timeout %s',
+    (timeout) => {
+      expectInvalidOption(
+        () => renderWithTimeout(timeout),
+        'KeyOverlay: timeout must be a finite number greater than 0.'
+      );
+    }
+  );
+
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects invalid maxKeys %s',
+    (maxKeys) => {
+      expectInvalidOption(
+        () => renderWithMaxKeys(maxKeys),
+        'KeyOverlay: maxKeys must be a positive safe integer.'
+      );
+    }
+  );
 
   it.each([
     ['top-left', { top: '16px', left: '16px', bottom: 'auto', right: 'auto' }],

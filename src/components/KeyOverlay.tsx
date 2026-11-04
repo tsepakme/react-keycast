@@ -9,8 +9,8 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
   position = 'bottom-right',
   style = {},
   keyStyle = {},
-  maxKeys = 5 as KeyOverlayProps<TTimeout, TMaxKeys>['maxKeys'],
-  timeout = 1500 as KeyOverlayProps<TTimeout, TMaxKeys>['timeout'],
+  maxKeys,
+  timeout,
   filterKeys = () => true,
   className = '',
 }: KeyOverlayProps<TTimeout, TMaxKeys>) {

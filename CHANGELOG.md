@@ -2,7 +2,11 @@
 
 Notable changes to `react-keycast` are recorded here.
 
-## [1.0.15]
+## [1.1.1]
+
+- Add tests for invalid `timeout` and `maxKeys` values.
+
+## [1.1.0] - 2026-11-04
 
 - Update compatible dependencies, including `use-hotkeys-ts` to `1.3.0`.
 - Override transitive `esbuild` to `0.28.2` to resolve npm audit findings.
