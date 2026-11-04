@@ -1,5 +1,4 @@
-import { CSSProperties } from 'react';
-import * as react_jsx_runtime from 'react/jsx-runtime';
+import React, { CSSProperties } from 'react';
 
 type PressedKey = {
     key: string;
@@ -26,6 +25,6 @@ interface KeyOverlayProps<TTimeout extends number = number, TMaxKeys extends num
     className?: string;
 }
 
-declare function KeyOverlay<TTimeout extends number = number, TMaxKeys extends number = number>({ position, style, keyStyle, maxKeys, timeout, filterKeys, className, }: KeyOverlayProps<TTimeout, TMaxKeys>): react_jsx_runtime.JSX.Element | null;
+declare function KeyOverlay<TTimeout extends number = number, TMaxKeys extends number = number>({ position, style, keyStyle, maxKeys, timeout, filterKeys, className, }: KeyOverlayProps<TTimeout, TMaxKeys>): React.JSX.Element | null;
 
 export { KeyOverlay, type KeyOverlayProps, type PressedKey };
