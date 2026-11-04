@@ -30,9 +30,9 @@
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "prepublishOnly": "npm run build:all",
-    "release:patch": "npm version patch -m 'chore: release v%s' && git push --follow-tags",
-    "release:minor": "npm version minor -m 'chore: release v%s' && git push --follow-tags",
-    "release:major": "npm version major -m 'chore: release v%s' && git push --follow-tags"
+    "publish:patch": "npm version patch -m 'chore: release v%s' && git push --follow-tags",
+    "publish:minor": "npm version minor -m 'chore: release v%s' && git push --follow-tags",
+    "publish:major": "npm version major -m 'chore: release v%s' && git push --follow-tags"
   },
   "keywords": [
     "keyboard",
