@@ -7,11 +7,46 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
+  react-compatibility:
+    name: React ${{ matrix.react }} smoke check
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ['17.0.2', '18.3.1', '19.3.1']
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npm run build:all
+      - run: npm pack --cache "$RUNNER_TEMP/npm-cache" --pack-destination "$RUNNER_TEMP"
+
+      - name: Install package with React ${{ matrix.react }} and smoke-check it
+        run: |
+          COMPAT_DIR="$RUNNER_TEMP/react-compat"
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          mkdir -p "$COMPAT_DIR"
+          cp .github/scripts/react-compat-smoke.cjs "$COMPAT_DIR/"
+          npm install --prefix "$COMPAT_DIR" --no-save --no-package-lock \
+            "react@${{ matrix.react }}" \
+            "react-dom@${{ matrix.react }}" \
+            "jsdom@26.1.0" \
+            "$RUNNER_TEMP/react-keycast-$PACKAGE_VERSION.tgz"
+          node "$COMPAT_DIR/react-compat-smoke.cjs"
+
+  publish:
+    needs: react-compatibility
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v6
 

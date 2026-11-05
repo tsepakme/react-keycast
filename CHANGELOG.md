@@ -2,7 +2,13 @@
 
 Notable changes to `react-keycast` are recorded here.
 
-## [1.1.1]
+## [1.1.2] - 2026-11-05
+
+- Run the test suite and build before npm creates a release version and tag.
+- Type-check tests locally and in the publish workflow.
+- Smoke-test the packed library against React 17, 18, and 19 before publishing.
+
+## [1.1.1] - 2026-11-05
 
 - Add tests for invalid `timeout` and `maxKeys` values.
 
