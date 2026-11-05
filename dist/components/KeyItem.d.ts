@@ -6,4 +6,3 @@ interface Props {
 }
 export declare const KeyItem: React.FC<Props>;
 export {};
-//# sourceMappingURL=KeyItem.d.ts.map

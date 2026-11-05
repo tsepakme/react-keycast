@@ -7,6 +7,7 @@ Notable changes to `react-keycast` are recorded here.
 - Run the test suite and build before npm creates a release version and tag.
 - Type-check tests locally and in the publish workflow.
 - Smoke-test the packed library against React 17, 18, and 19 before publishing.
+- Stop publishing declaration maps that point to source files absent from the npm package.
 
 ## [1.1.1] - 2026-11-05
 

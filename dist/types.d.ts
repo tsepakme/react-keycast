@@ -24,4 +24,3 @@ export interface KeyOverlayProps<TTimeout extends number = number, TMaxKeys exte
     className?: string;
 }
 export {};
-//# sourceMappingURL=types.d.ts.map

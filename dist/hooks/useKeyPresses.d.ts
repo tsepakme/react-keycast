@@ -5,4 +5,3 @@ interface KeyPressesOptions {
 }
 export declare function useKeyPresses(options?: KeyPressesOptions): PressedKey[];
 export {};
-//# sourceMappingURL=useKeyPresses.d.ts.map
