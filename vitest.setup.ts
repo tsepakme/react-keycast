@@ -36,9 +36,8 @@ if (!document.createRange) {
     range.getClientRects = vi.fn(() => ({
       item: () => null,
       length: 0,
-      [Symbol.iterator]: function*() {
-      }
-    }));
+      [Symbol.iterator]: function* (): IterableIterator<DOMRect> {},
+    }) as unknown as DOMRectList);
     return range;
   };
 }

@@ -33,6 +33,7 @@ jobs:
             exit 1
           fi
 
+      - run: npm run typecheck:tests
       - run: npm test -- --run
       - run: npm run build:all
       - run: npm publish --provenance --access public
