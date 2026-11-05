@@ -29,6 +29,7 @@
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
+    "preversion": "npm test -- --run && npm run build:all",
     "prepublishOnly": "npm run build:all",
     "publish:patch": "npm version patch -m 'chore: release v%s' && git push --follow-tags",
     "publish:minor": "npm version minor -m 'chore: release v%s' && git push --follow-tags",
