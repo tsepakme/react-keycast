@@ -14,16 +14,19 @@ interface PendingModifierKey {
 interface KeyPressesOptions {
   timeout?: number;
   maxItems?: number;
+  enabled?: boolean;
 }
 
 export function useKeyPresses(options: KeyPressesOptions = {}) {
-  const { timeout = DEFAULT_TIMEOUT, maxItems = DEFAULT_MAX_ITEMS } = options;
+  const { timeout = DEFAULT_TIMEOUT, maxItems = DEFAULT_MAX_ITEMS, enabled = true } = options;
 
   const [pressedKeys, setPressedKeys] = useState<PressedKey[]>([]);
   const heldKeys = useRef(new Set<string>());
   const pendingModifierKeys = useRef(new Map<string, PendingModifierKey>());
   const maxItemsRef = useRef(maxItems);
+  const enabledRef = useRef(enabled);
   maxItemsRef.current = maxItems;
+  enabledRef.current = enabled;
 
   const getKeyId = (event: KeyboardEvent) => {
     const key = event.key.toLowerCase();
@@ -75,6 +78,8 @@ export function useKeyPresses(options: KeyPressesOptions = {}) {
   };
 
   useHotkeys("*", (e: KeyboardEvent) => {
+    if (!enabledRef.current) return;
+
     const keyId = getKeyId(e);
     if (heldKeys.current.has(keyId)) return;
     heldKeys.current.add(keyId);
@@ -93,6 +98,12 @@ export function useKeyPresses(options: KeyPressesOptions = {}) {
   });
 
   useEffect(() => {
+    if (!enabled) {
+      heldKeys.current.clear();
+      pendingModifierKeys.current.clear();
+      setPressedKeys([]);
+    }
+
     const handleKeyUp = (event: KeyboardEvent) => {
       const keyId = getKeyId(event);
       heldKeys.current.delete(keyId);
@@ -125,7 +136,7 @@ export function useKeyPresses(options: KeyPressesOptions = {}) {
       heldKeys.current.clear();
       pendingModifierKeys.current.clear();
     };
-  }, [timeout]);
+  }, [enabled, timeout]);
 
   return pressedKeys;
 }

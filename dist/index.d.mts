@@ -23,8 +23,10 @@ interface KeyOverlayProps<TTimeout extends number = number, TMaxKeys extends num
     timeout?: PositiveNumber<TTimeout>;
     filterKeys?: (key: string) => boolean;
     className?: string;
+    /** Enables the built-in settings button and menu. */
+    enableSettings?: boolean;
 }
 
-declare function KeyOverlay<TTimeout extends number = number, TMaxKeys extends number = number>({ position, style, keyStyle, maxKeys, timeout, filterKeys, className, }: KeyOverlayProps<TTimeout, TMaxKeys>): React.JSX.Element | null;
+declare function KeyOverlay<TTimeout extends number = number, TMaxKeys extends number = number>({ position, style, keyStyle, maxKeys, timeout, filterKeys, className, enableSettings, }: KeyOverlayProps<TTimeout, TMaxKeys>): React.JSX.Element | null;
 
 export { KeyOverlay, type KeyOverlayProps, type PressedKey };

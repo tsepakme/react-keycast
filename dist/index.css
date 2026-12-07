@@ -1,12 +1,82 @@
 /* src/styles/keyOverlay.css */
 .key-overlay {
-  position: fixed;
-  bottom: 16px;
-  right: 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.key-overlay-host {
+  position: fixed;
   z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.key-overlay-host--top-left,
+.key-overlay-host--bottom-left {
+  align-items: flex-start;
+}
+.key-overlay-host--top-right,
+.key-overlay-host--bottom-right {
+  align-items: flex-end;
+}
+.key-overlay-host--center {
+  align-items: center;
+}
+.key-overlay-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+.key-overlay-settings-toggle,
+.key-overlay-settings-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.key-overlay-settings-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  font-size: 18px;
+}
+.key-overlay-settings-toggle:focus-visible,
+.key-overlay-settings-close:focus-visible {
+  outline: 2px solid #4d9fff;
+  outline-offset: 2px;
+}
+.key-overlay-settings-panel {
+  position: relative;
+  min-width: 200px;
+  padding: 16px 40px 16px 16px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.key-overlay-settings-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.key-overlay-settings-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
 }
 .key-item {
   background-color: rgba(0, 0, 0, 0.75);

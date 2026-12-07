@@ -1,4 +1,4 @@
-import React, { CSSProperties } from 'react';
+import React, { CSSProperties, useRef, useState } from 'react';
 import { useKeyPresses } from '../hooks/useKeyPresses';
 import { KeyItem } from './KeyItem';
 // @ts-ignore CSS side-effect imports are handled by the bundler.
@@ -13,6 +13,7 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
   timeout,
   filterKeys = () => true,
   className = '',
+  enableSettings = false,
 }: KeyOverlayProps<TTimeout, TMaxKeys>) {
   const resolvedTimeout = timeout ?? 1500;
   const resolvedMaxKeys = maxKeys ?? 5;
@@ -25,14 +26,23 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
     throw new RangeError('KeyOverlay: maxKeys must be a positive safe integer.');
   }
 
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsToggleRef = useRef<HTMLButtonElement>(null);
+
   const keys = useKeyPresses({
     timeout: resolvedTimeout,
     maxItems: resolvedMaxKeys,
+    enabled: !settingsOpen,
   });
 
   const filteredKeys = keys.filter(k => filterKeys(k.key));
 
-  if (filteredKeys.length === 0) {
+  const closeSettings = () => {
+    setSettingsOpen(false);
+    settingsToggleRef.current?.focus();
+  };
+
+  if (filteredKeys.length === 0 && !enableSettings) {
     return null;
   }
   
@@ -44,18 +54,57 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
     'center': { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (settingsOpen && event.key === 'Escape') {
+      event.stopPropagation();
+      closeSettings();
+    }
+  };
+
   return (
-    <div 
-      className={`key-overlay ${className}`} 
-      style={{ ...positionStyles[position], ...style }}
+    <div
+      className={`key-overlay-host key-overlay-host--${position}`}
+      style={positionStyles[position]}
+      onKeyDown={handleKeyDown}
     >
-      {filteredKeys.map((keyData) => (
-        <KeyItem
-          key={keyData.id}
-          keyData={keyData}
-          style={{ animationDuration: `${resolvedTimeout}ms`, ...keyStyle }}
-        />
-      ))}
+      {filteredKeys.length > 0 && (
+        <div className={`key-overlay ${className}`} style={style}>
+          {filteredKeys.map((keyData) => (
+            <KeyItem
+              key={keyData.id}
+              keyData={keyData}
+              style={{ animationDuration: `${resolvedTimeout}ms`, ...keyStyle }}
+            />
+          ))}
+        </div>
+      )}
+      {enableSettings && (
+        <div className="key-overlay-settings">
+          {settingsOpen && (
+            <section className="key-overlay-settings-panel" aria-label="HUD settings">
+              <h2 className="key-overlay-settings-title">HUD settings</h2>
+              <button
+                type="button"
+                className="key-overlay-settings-close"
+                aria-label="Close HUD settings"
+                onClick={closeSettings}
+              >
+                ×
+              </button>
+            </section>
+          )}
+          <button
+            type="button"
+            className="key-overlay-settings-toggle"
+            ref={settingsToggleRef}
+            aria-label="HUD settings"
+            aria-expanded={settingsOpen}
+            onClick={() => setSettingsOpen(open => !open)}
+          >
+            ⚙
+          </button>
+        </div>
+      )}
     </div>
   );
 }

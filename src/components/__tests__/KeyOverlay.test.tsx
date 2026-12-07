@@ -72,7 +72,7 @@ describe('KeyOverlay', () => {
     const { container } = render(<KeyOverlay position={position as 'top-left'} />);
     pressKey('a', 'KeyA');
 
-    expect(container.querySelector('.key-overlay')).toHaveStyle(expectedStyles as Record<string, string>);
+    expect(container.querySelector('.key-overlay-host')).toHaveStyle(expectedStyles as Record<string, string>);
   });
 
   it('allows className and inline container styles to customize the overlay', () => {
@@ -143,5 +143,63 @@ describe('KeyOverlay', () => {
     });
 
     expect(screen.queryByText('a')).not.toBeInTheDocument();
+  });
+
+  it('keeps settings opt-in for backward-compatible rendering', () => {
+    const { container } = render(<KeyOverlay />);
+
+    expect(screen.queryByRole('button', { name: 'HUD settings' })).not.toBeInTheDocument();
+    expect(container.querySelector('.key-overlay-host')).not.toBeInTheDocument();
+  });
+
+  it('renders the settings toggle while idle without showing an empty styled overlay', () => {
+    const { container } = render(
+      <KeyOverlay enableSettings style={{ background: 'gray', padding: 20 }} />
+    );
+
+    expect(screen.getByRole('button', { name: 'HUD settings' })).toBeInTheDocument();
+    expect(container.querySelector('.key-overlay')).not.toBeInTheDocument();
+    expect(container.querySelector('.key-overlay-host')).not.toHaveStyle({ background: 'gray' });
+  });
+
+  it('opens and closes the settings panel with its toggle and Escape', () => {
+    render(<KeyOverlay enableSettings />);
+    const toggle = screen.getByRole('button', { name: 'HUD settings' });
+
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole('region', { name: 'HUD settings' })).toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.keyDown(toggle, { key: 'Escape' });
+
+    expect(screen.queryByRole('region', { name: 'HUD settings' })).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Escape')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Close HUD settings' }));
+
+    expect(screen.queryByRole('region', { name: 'HUD settings' })).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('pauses key capture while the settings panel is open', () => {
+    render(<KeyOverlay enableSettings />);
+    const toggle = screen.getByRole('button', { name: 'HUD settings' });
+
+    pressKey('a', 'KeyA');
+    expect(screen.getByText('a')).toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(screen.queryByText('a')).not.toBeInTheDocument();
+
+    pressKey('b', 'KeyB');
+    expect(screen.queryByText('b')).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    pressKey('c', 'KeyC');
+    expect(screen.getByText('c')).toBeInTheDocument();
   });
 });

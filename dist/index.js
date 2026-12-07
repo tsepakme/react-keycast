@@ -23,12 +23,14 @@ var __spreadValues = (a, b) => {
 var DEFAULT_TIMEOUT = 1500;
 var DEFAULT_MAX_ITEMS = 10;
 function useKeyPresses(options = {}) {
-  const { timeout = DEFAULT_TIMEOUT, maxItems = DEFAULT_MAX_ITEMS } = options;
+  const { timeout = DEFAULT_TIMEOUT, maxItems = DEFAULT_MAX_ITEMS, enabled = true } = options;
   const [pressedKeys, setPressedKeys] = react.useState([]);
   const heldKeys = react.useRef(/* @__PURE__ */ new Set());
   const pendingModifierKeys = react.useRef(/* @__PURE__ */ new Map());
   const maxItemsRef = react.useRef(maxItems);
+  const enabledRef = react.useRef(enabled);
   maxItemsRef.current = maxItems;
+  enabledRef.current = enabled;
   const getKeyId = (event) => {
     const key = event.key.toLowerCase();
     const isModifier = ["shift", "control", "alt", "meta"].includes(key);
@@ -69,6 +71,7 @@ function useKeyPresses(options = {}) {
     return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15);
   };
   useHotkeysTs.useHotkeys("*", (e) => {
+    if (!enabledRef.current) return;
     const keyId = getKeyId(e);
     if (heldKeys.current.has(keyId)) return;
     heldKeys.current.add(keyId);
@@ -83,6 +86,11 @@ function useKeyPresses(options = {}) {
     addPressedKey(e.key, getModifiers(e));
   });
   react.useEffect(() => {
+    if (!enabled) {
+      heldKeys.current.clear();
+      pendingModifierKeys.current.clear();
+      setPressedKeys([]);
+    }
     const handleKeyUp = (event) => {
       const keyId = getKeyId(event);
       heldKeys.current.delete(keyId);
@@ -111,7 +119,7 @@ function useKeyPresses(options = {}) {
       heldKeys.current.clear();
       pendingModifierKeys.current.clear();
     };
-  }, [timeout]);
+  }, [enabled, timeout]);
   return pressedKeys;
 }
 var KeyItem = ({ keyData, style = {} }) => {
@@ -144,7 +152,8 @@ function KeyOverlay({
   maxKeys,
   timeout,
   filterKeys = () => true,
-  className = ""
+  className = "",
+  enableSettings = false
 }) {
   const resolvedTimeout = timeout != null ? timeout : 1500;
   const resolvedMaxKeys = maxKeys != null ? maxKeys : 5;
@@ -154,12 +163,20 @@ function KeyOverlay({
   if (!Number.isSafeInteger(resolvedMaxKeys) || resolvedMaxKeys <= 0) {
     throw new RangeError("KeyOverlay: maxKeys must be a positive safe integer.");
   }
+  const [settingsOpen, setSettingsOpen] = react.useState(false);
+  const settingsToggleRef = react.useRef(null);
   const keys = useKeyPresses({
     timeout: resolvedTimeout,
-    maxItems: resolvedMaxKeys
+    maxItems: resolvedMaxKeys,
+    enabled: !settingsOpen
   });
   const filteredKeys = keys.filter((k) => filterKeys(k.key));
-  if (filteredKeys.length === 0) {
+  const closeSettings = () => {
+    var _a;
+    setSettingsOpen(false);
+    (_a = settingsToggleRef.current) == null ? void 0 : _a.focus();
+  };
+  if (filteredKeys.length === 0 && !enableSettings) {
     return null;
   }
   const positionStyles = {
@@ -169,19 +186,55 @@ function KeyOverlay({
     "bottom-right": { bottom: 16, right: 16, top: "auto", left: "auto" },
     "center": { top: "50%", left: "50%", transform: "translate(-50%, -50%)" }
   };
-  return /* @__PURE__ */ jsxRuntime.jsx(
+  const handleKeyDown = (event) => {
+    if (settingsOpen && event.key === "Escape") {
+      event.stopPropagation();
+      closeSettings();
+    }
+  };
+  return /* @__PURE__ */ jsxRuntime.jsxs(
     "div",
     {
-      className: `key-overlay ${className}`,
-      style: __spreadValues(__spreadValues({}, positionStyles[position]), style),
-      children: filteredKeys.map((keyData) => /* @__PURE__ */ jsxRuntime.jsx(
-        KeyItem,
-        {
-          keyData,
-          style: __spreadValues({ animationDuration: `${resolvedTimeout}ms` }, keyStyle)
-        },
-        keyData.id
-      ))
+      className: `key-overlay-host key-overlay-host--${position}`,
+      style: positionStyles[position],
+      onKeyDown: handleKeyDown,
+      children: [
+        filteredKeys.length > 0 && /* @__PURE__ */ jsxRuntime.jsx("div", { className: `key-overlay ${className}`, style, children: filteredKeys.map((keyData) => /* @__PURE__ */ jsxRuntime.jsx(
+          KeyItem,
+          {
+            keyData,
+            style: __spreadValues({ animationDuration: `${resolvedTimeout}ms` }, keyStyle)
+          },
+          keyData.id
+        )) }),
+        enableSettings && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "key-overlay-settings", children: [
+          settingsOpen && /* @__PURE__ */ jsxRuntime.jsxs("section", { className: "key-overlay-settings-panel", "aria-label": "HUD settings", children: [
+            /* @__PURE__ */ jsxRuntime.jsx("h2", { className: "key-overlay-settings-title", children: "HUD settings" }),
+            /* @__PURE__ */ jsxRuntime.jsx(
+              "button",
+              {
+                type: "button",
+                className: "key-overlay-settings-close",
+                "aria-label": "Close HUD settings",
+                onClick: closeSettings,
+                children: "\xD7"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntime.jsx(
+            "button",
+            {
+              type: "button",
+              className: "key-overlay-settings-toggle",
+              ref: settingsToggleRef,
+              "aria-label": "HUD settings",
+              "aria-expanded": settingsOpen,
+              onClick: () => setSettingsOpen((open) => !open),
+              children: "\u2699"
+            }
+          )
+        ] })
+      ]
     }
   );
 }

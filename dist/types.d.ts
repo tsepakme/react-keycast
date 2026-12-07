@@ -22,5 +22,7 @@ export interface KeyOverlayProps<TTimeout extends number = number, TMaxKeys exte
     timeout?: PositiveNumber<TTimeout>;
     filterKeys?: (key: string) => boolean;
     className?: string;
+    /** Enables the built-in settings button and menu. */
+    enableSettings?: boolean;
 }
 export {};
