@@ -62,7 +62,10 @@
 
 .key-overlay-settings-panel {
   position: relative;
-  min-width: 200px;
+  box-sizing: border-box;
+  width: 260px;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
   padding: 16px 40px 16px 16px;
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.9);
@@ -74,6 +77,47 @@
   margin: 0;
   font-size: 14px;
   font-weight: 600;
+}
+
+.key-overlay-settings-fields {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.key-overlay-settings-field {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.key-overlay-settings-field input:not([type='range']) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font: inherit;
+}
+
+.key-overlay-settings-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key-overlay-settings-range input {
+  min-width: 0;
+  flex: 1;
+}
+
+.key-overlay-settings-range output {
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .key-overlay-settings-close {

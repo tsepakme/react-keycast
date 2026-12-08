@@ -202,4 +202,56 @@ describe('KeyOverlay', () => {
     pressKey('c', 'KeyC');
     expect(screen.getByText('c')).toBeInTheDocument();
   });
+
+  it('applies appearance settings to newly displayed keys', () => {
+    render(<KeyOverlay enableSettings />);
+    const toggle = screen.getByRole('button', { name: 'HUD settings' });
+
+    fireEvent.click(toggle);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Key background color' }), {
+      target: { value: '#ff0000' },
+    });
+    fireEvent.change(screen.getByRole('slider', { name: 'Key background opacity' }), {
+      target: { value: '50' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Font family' }), {
+      target: { value: 'Arial, sans-serif' },
+    });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Font size' }), {
+      target: { value: '20' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Text color' }), {
+      target: { value: '#00ff00' },
+    });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Border radius' }), {
+      target: { value: '12' },
+    });
+
+    fireEvent.click(toggle);
+    pressKey('a', 'KeyA');
+
+    const key = screen.getByText('a');
+    expect(key.style.backgroundColor).toBe('rgba(255, 0, 0, 0.5)');
+    expect(key.style.fontFamily).toBe('Arial, sans-serif');
+    expect(key.style.fontSize).toBe('20px');
+    expect(key.style.color).toBe('rgb(0, 255, 0)');
+    expect(key.style.borderRadius).toBe('12px');
+  });
+
+  it('preserves keyStyle values until a matching appearance control is changed', () => {
+    render(
+      <KeyOverlay
+        enableSettings
+        keyStyle={{ backgroundColor: 'wheat', color: 'red', fontFamily: 'serif', fontSize: 20, borderRadius: 6 }}
+      />
+    );
+    pressKey('a', 'KeyA');
+
+    const key = screen.getByText('a');
+    expect(key.style.backgroundColor).toBe('wheat');
+    expect(key.style.color).toBe('red');
+    expect(key.style.fontFamily).toBe('serif');
+    expect(key.style.fontSize).toBe('20px');
+    expect(key.style.borderRadius).toBe('6px');
+  });
 });

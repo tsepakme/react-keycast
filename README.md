@@ -38,10 +38,19 @@ The overlay listens for key presses outside form controls and editable content. 
 | `style` | `{}` | Inline styles for the overlay container. |
 | `keyStyle` | `{}` | Inline styles for each key entry. |
 | `className` | `""` | Additional class for the overlay container. |
+| `enableSettings` | `false` | Shows a settings button on the HUD with controls for key background color and opacity, font family and size, text color, and border radius. |
 
 ## Styling
 
-Import `react-keycast/style.css` once in the application entry point. You can override `.key-overlay` and `.key-item` with your own CSS, or use `style`, `keyStyle`, and `className` props.
+Import `react-keycast/style.css` once in the application entry point. You can override `.key-overlay`, `.key-item`, and the `.key-overlay-settings-*` classes with your own CSS, or use `style`, `keyStyle`, and `className` props.
+
+Enable the built-in settings panel with `enableSettings`:
+
+```tsx
+<KeyOverlay enableSettings position="bottom-right" />
+```
+
+The appearance controls update key badges immediately. Color fields accept CSS color values such as `#f5deb3`, `red`, or `rgb(245, 222, 179)`. Existing `keyStyle` values are preserved until the matching control is changed. Changes are held in component state and reset when the `KeyOverlay` unmounts. While the settings panel is open, key capture is paused and visible key entries are cleared.
 
 ## License
 

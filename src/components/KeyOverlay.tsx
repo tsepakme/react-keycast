@@ -1,6 +1,8 @@
 import React, { CSSProperties, useRef, useState } from 'react';
 import { useKeyPresses } from '../hooks/useKeyPresses';
 import { KeyItem } from './KeyItem';
+import { SettingsPanel } from './SettingsPanel';
+import { colorWithOpacity, createInitialAppearance, type HudAppearanceField } from './appearance';
 // @ts-ignore CSS side-effect imports are handled by the bundler.
 import '../styles/keyOverlay.css';
 import { KeyOverlayProps } from '../types';
@@ -28,6 +30,27 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsToggleRef = useRef<HTMLButtonElement>(null);
+  const [appearance, setAppearance] = useState(() => createInitialAppearance(keyStyle));
+  const [customizedAppearance, setCustomizedAppearance] = useState<Set<HudAppearanceField>>(
+    () => new Set()
+  );
+
+  const updateAppearance = (field: HudAppearanceField, value: string | number) => {
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value)) return;
+      const bounds: Partial<Record<HudAppearanceField, [number, number]>> = {
+        backgroundOpacity: [0, 100],
+        fontSize: [8, 72],
+        borderRadius: [0, 32],
+      };
+      const fieldBounds = bounds[field];
+      if (fieldBounds) value = Math.max(fieldBounds[0], Math.min(fieldBounds[1], value));
+    }
+    if (typeof value === 'string' && !value.trim()) return;
+
+    setAppearance((current) => ({ ...current, [field]: value }));
+    setCustomizedAppearance((current) => new Set(current).add(field));
+  };
 
   const keys = useKeyPresses({
     timeout: resolvedTimeout,
@@ -36,6 +59,19 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
   });
 
   const filteredKeys = keys.filter(k => filterKeys(k.key));
+  const resolvedKeyStyle = { ...keyStyle };
+  if (customizedAppearance.has('backgroundColor') || customizedAppearance.has('backgroundOpacity')) {
+    resolvedKeyStyle.backgroundColor = colorWithOpacity(
+      appearance.backgroundColor,
+      appearance.backgroundOpacity
+    );
+  }
+  if (customizedAppearance.has('fontFamily')) resolvedKeyStyle.fontFamily = appearance.fontFamily;
+  if (customizedAppearance.has('fontSize')) resolvedKeyStyle.fontSize = `${appearance.fontSize}px`;
+  if (customizedAppearance.has('textColor')) resolvedKeyStyle.color = appearance.textColor;
+  if (customizedAppearance.has('borderRadius')) {
+    resolvedKeyStyle.borderRadius = `${appearance.borderRadius}px`;
+  }
 
   const closeSettings = () => {
     setSettingsOpen(false);
@@ -73,7 +109,7 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
             <KeyItem
               key={keyData.id}
               keyData={keyData}
-              style={{ animationDuration: `${resolvedTimeout}ms`, ...keyStyle }}
+              style={{ animationDuration: `${resolvedTimeout}ms`, ...resolvedKeyStyle }}
             />
           ))}
         </div>
@@ -81,17 +117,11 @@ export function KeyOverlay<TTimeout extends number = number, TMaxKeys extends nu
       {enableSettings && (
         <div className="key-overlay-settings">
           {settingsOpen && (
-            <section className="key-overlay-settings-panel" aria-label="HUD settings">
-              <h2 className="key-overlay-settings-title">HUD settings</h2>
-              <button
-                type="button"
-                className="key-overlay-settings-close"
-                aria-label="Close HUD settings"
-                onClick={closeSettings}
-              >
-                ×
-              </button>
-            </section>
+            <SettingsPanel
+              appearance={appearance}
+              onChange={updateAppearance}
+              onClose={closeSettings}
+            />
           )}
           <button
             type="button"
